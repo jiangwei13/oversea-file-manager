@@ -5,6 +5,7 @@ import java.io.FileInputStream
 
 plugins {
     alias(libs.plugins.android)
+    alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.detekt)
 }
 
@@ -99,6 +100,12 @@ android {
 
     dependenciesInfo {
         includeInApk = false
+    }
+
+    packaging {
+        resources {
+            excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+        }
     }
 
     androidResources {
