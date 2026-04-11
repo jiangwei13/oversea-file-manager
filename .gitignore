@@ -5,6 +5,7 @@
 /.idea/
 .DS_Store
 /build
+/buildSrc/build
 /captures
 fastlane/fastlane.json
 fastlane/report.xml
