@@ -117,7 +117,7 @@ sourceSets {
         )
     }
 
-    namespace = project.property("APP_ID").toString()
+    namespace = "com.tessera.filemanager"
 
     lint {
         checkReleaseBuilds = false
