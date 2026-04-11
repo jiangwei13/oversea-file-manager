@@ -9,6 +9,9 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
+apply(plugin = "top.niunaijun.blackobfuscator")
+apply(plugin = "xml-class-guard")
+
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
 val keystoreProperties = Properties()
 if (keystorePropertiesFile.exists()) {
@@ -72,6 +75,7 @@ android {
         }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -130,6 +134,33 @@ sourceSets {
     }
 }
 
+// XmlClassGuard 包名/类名混淆配置（参数由 ProguardBuilder 运行时替换）
+configure<com.xml.guard.entensions.GuardExtension> {
+    mappingFile = file("xml-class-mapping.txt")
+    packageChange = hashMapOf(
+        "com.tessera.filemanager" to "com.tessera.filemanager",
+    )
+    moveDir = hashMapOf()
+}
+
+// BlackObfuscator DEX 控制流混淆配置
+the<top.niunaijun.blackobfuscator.BlackObfuscatorExtension>().apply {
+    // 仅 release 构建时启用
+    setEnabled(gradle.startParameter.taskNames.any { it.lowercase().contains("release") })
+    setDepth(1)
+    // xmlClassGuard 产出的映射，供本地插件回填原始/变更后的包名前缀
+    setMappingFile(file("xml-class-mapping.txt"))
+    // Kotlin object/companion 的静态初始化对 verifier 很敏感，dex 级变换默认跳过这些结构
+    setSkipStaticInitializer(true)
+    setSkipKotlinSynthetic(true)
+    setSkipKotlinSingletonLikeClasses(true)
+    setSkipInnerClasses(true)
+    setSkipAndroidComponents(false)
+    setSkipCallbackLikeClasses(true)
+    // 需要混淆的包前缀，最终是否进入 dex 控制流混淆还会经过 Kotlin 安全过滤
+    setObfClass("")
+}
+
 detekt {
     baseline = file("detekt-baseline.xml")
     config.setFrom("$rootDir/detekt.yml")
@@ -147,4 +178,37 @@ dependencies {
     implementation(libs.autofittextview)
     implementation(libs.zip4j)
     detektPlugins(libs.compose.detekt)
+}
+
+// 一键混淆命令：./gradlew proguardObfuscate
+tasks.register("proguardObfuscate") {
+    group = "package"
+    description = "执行完整的代码混淆流程（包名重命名、字符串加密、垃圾代码注入、控制流混淆）"
+    doLast {
+        val jarFile = rootProject.file("../third-module/build_tools/jiagu/dynamic_builder.jar")
+        if (!jarFile.exists()) {
+            throw GradleException("dynamic_builder.jar 不存在: ${jarFile.absolutePath}，请先执行 :build_tools:jar")
+        }
+        val ksProps = Properties().apply {
+            val f = rootProject.file("keystore.properties")
+            if (f.exists()) load(f.inputStream())
+        }
+        val pkg = project.property("APP_ID").toString()
+        val ks = rootProject.file(ksProps.getProperty("storeFile", "")).absolutePath
+        val ksAlias = ksProps.getProperty("keyAlias", "")
+        val ksPass = ksProps.getProperty("keyPassword", "")
+
+        exec {
+            workingDir = rootProject.projectDir
+            commandLine(
+                "java", "-jar", jarFile.absolutePath,
+                "--pkg=$pkg",
+                "--proguard",
+                "--app-module=app",
+                "--ks=$ks",
+                "--ks-key-alias=$ksAlias",
+                "--ks-pass=$ksPass"
+            )
+        }
+    }
 }
