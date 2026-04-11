@@ -12,8 +12,8 @@
         android:required="false" />
 
     <queries>
-        <package android:name="com.tessera.filemanager.debug" />
-        <package android:name="com.tessera.filemanager" />
+        <package android:name="${applicationId}.debug" />
+        <package android:name="${applicationId}" />
     </queries>
 
     <application

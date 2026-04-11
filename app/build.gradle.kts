@@ -37,6 +37,7 @@ android {
         versionName = project.property("VERSION_NAME").toString()
         versionCode = project.property("VERSION_CODE").toString().toInt()
         multiDexEnabled = true
+        resValue("string", "package_name", project.property("APP_ID").toString())
         vectorDrawables.useSupportLibrary = true
     }
 
