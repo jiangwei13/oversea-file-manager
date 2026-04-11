@@ -9,3 +9,4 @@
 fastlane/fastlane.json
 fastlane/report.xml
 .kotlin/
+*.log
