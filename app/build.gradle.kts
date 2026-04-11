@@ -81,14 +81,7 @@ android {
         }
     }
 
-    flavorDimensions.add("variants")
-    productFlavors {
-        register("core")
-        register("foss")
-        register("gplay")
-    }
-
-    sourceSets {
+sourceSets {
         getByName("main").java.directories.add("src/main/kotlin")
     }
 
