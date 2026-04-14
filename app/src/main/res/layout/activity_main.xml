@@ -22,13 +22,22 @@
             android:layout_height="match_parent"
             android:layout_above="@+id/main_tabs_holder" />
 
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/no_permission_compose_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_above="@+id/main_tabs_holder"
+            android:visibility="gone" />
+
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/main_tabs_holder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentBottom="true"
+            android:visibility="gone"
             app:tabIndicator="@null"
             app:tabMinWidth="150dp"
+            android:background="#F3F6FE"
             app:tabRippleColor="@null" />
 
     </RelativeLayout>

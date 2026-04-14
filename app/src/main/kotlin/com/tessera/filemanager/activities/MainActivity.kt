@@ -3,18 +3,22 @@ package com.tessera.filemanager.activities
 import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.media.RingtoneManager
 import android.os.Bundle
 import android.os.Handler
+import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.compose.ui.platform.ComposeView
 import androidx.viewpager.widget.ViewPager
 import com.stericson.RootTools.RootTools
 import me.grantland.widget.AutofitHelper
 import com.tessera.commons.dialogs.RadioGroupDialog
 import com.tessera.commons.extensions.appLaunched
 import com.tessera.commons.extensions.appLockManager
+import com.tessera.commons.extensions.beGone
 import com.tessera.commons.extensions.beGoneIf
 import com.tessera.commons.extensions.checkWhatsNew
 import com.tessera.commons.extensions.getBottomNavigationBackgroundColor
@@ -59,6 +63,7 @@ import com.tessera.commons.models.Release
 import com.tessera.filemanager.BuildConfig
 import com.tessera.filemanager.R
 import com.tessera.filemanager.adapters.ViewPagerAdapter
+import com.tessera.filemanager.compose.NoPermissionScreen
 import com.tessera.filemanager.databinding.ActivityMainBinding
 import com.tessera.filemanager.dialogs.ChangeSortingDialog
 import com.tessera.filemanager.dialogs.ChangeViewTypeDialog
@@ -86,6 +91,7 @@ class MainActivity : SimpleActivity() {
 
     private var wasBackJustPressed = false
     private var mTabsToShow = ArrayList<Int>()
+    private var hasPermission = false
 
     private var mStoredFontSize = 0
     private var mStoredDateFormat = ""
@@ -124,6 +130,28 @@ class MainActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
+        // 强制覆盖基类设置的背景色
+        window.decorView.setBackgroundColor(Color.parseColor("#F3F6FE"))
+
+        // 检查权限状态变化（用户可能从系统设置返回）
+        if (!hasPermission && hasStoragePermission()) {
+            hasPermission = true
+            if (binding.mainViewPager.adapter == null) {
+                initFragments()
+            }
+            binding.mainViewPager.onGlobalLayout {
+                initFileManager(true)
+            }
+            showNormalUI()
+            checkOTGPath()
+            return
+        }
+
+        // 无权限时跳过 fragment 相关逻辑
+        if (!hasPermission) {
+            return
+        }
+
         if (mStoredShowTabs != config.showTabs) {
             config.lastUsedViewPagerPage = 0
             System.exit(0)
@@ -162,6 +190,12 @@ class MainActivity : SimpleActivity() {
     }
 
     override fun onBackPressedCompat(): Boolean {
+        // 无权限时直接退出
+        if (!hasPermission) {
+            finish()
+            return true
+        }
+
         val currentFragment = getCurrentFragment()
         if (binding.mainMenu.isSearchOpen) {
             binding.mainMenu.closeSearch()
@@ -292,20 +326,94 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun tryInitFileManager() {
-        val hadPermission = hasStoragePermission()
-        handleStoragePermission {
-            checkOTGPath()
-            if (it) {
+        hasPermission = hasStoragePermission()
+        if (hasPermission) {
+            handleStoragePermission {
+                checkOTGPath()
+                if (it) {
+                    if (binding.mainViewPager.adapter == null) {
+                        initFragments()
+                    }
+
+                    binding.mainViewPager.onGlobalLayout {
+                        initFileManager(true)
+                    }
+                    showNormalUI()
+                } else {
+                    showNoPermissionUI()
+                }
+            }
+        } else {
+            showNoPermissionUI()
+        }
+    }
+
+    private fun showNoPermissionUI() {
+        hasPermission = false
+        binding.mainViewPager.visibility = View.GONE
+        binding.mainMenu.visibility = View.GONE
+        binding.noPermissionComposeView.visibility = View.VISIBLE
+        binding.noPermissionComposeView.setContent {
+            NoPermissionScreen(onAllowAccessClick = {
+                requestStoragePermission()
+            })
+        }
+        disableTabsExceptFirst()
+    }
+
+    private fun showNormalUI() {
+        hasPermission = true
+        binding.noPermissionComposeView.visibility = View.GONE
+        binding.mainViewPager.visibility = View.VISIBLE
+        binding.mainMenu.visibility = View.VISIBLE
+        enableAllTabs()
+        setupTabColors()
+    }
+
+    private fun requestStoragePermission() {
+        handleStoragePermission { granted ->
+            if (granted) {
                 if (binding.mainViewPager.adapter == null) {
                     initFragments()
                 }
-
                 binding.mainViewPager.onGlobalLayout {
-                    initFileManager(!hadPermission)
+                    initFileManager(true)
                 }
-            } else {
-                toast(R.string.no_storage_permissions)
-                finish()
+                showNormalUI()
+                checkOTGPath()
+            }
+            // 如果拒绝权限，保持在无权限页面，不退出应用
+        }
+    }
+
+    private fun disableTabsExceptFirst() {
+        // Tab1 激活样式
+        binding.mainTabsHolder.getTabAt(0)?.customView?.let { view ->
+            view.findViewById<ImageView>(R.id.tab_item_icon)?.apply {
+                setImageResource(R.mipmap.ic_tab_files_selected)
+                clearColorFilter()
+            }
+            view.findViewById<TextView>(R.id.tab_item_label)?.setTextColor(Color.parseColor("#1E1E1E"))
+        }
+
+        // 禁用 Tab2、Tab3
+        for (i in 1 until binding.mainTabsHolder.tabCount) {
+            binding.mainTabsHolder.getTabAt(i)?.let { tab ->
+                tab.view.isClickable = false
+                tab.view.isFocusable = false
+                tab.customView?.let { view ->
+                    view.findViewById<TextView>(R.id.tab_item_label)?.setTextColor(Color.parseColor("#D9D9D9"))
+                    view.findViewById<ImageView>(R.id.tab_item_icon)?.clearColorFilter()
+                }
+            }
+        }
+    }
+
+    private fun enableAllTabs() {
+        for (i in 0 until binding.mainTabsHolder.tabCount) {
+            binding.mainTabsHolder.getTabAt(i)?.let { tab ->
+                tab.view.isClickable = true
+                tab.view.isFocusable = true
             }
         }
     }
@@ -397,12 +505,36 @@ class MainActivity : SimpleActivity() {
         binding.mainTabsHolder.apply {
             onTabSelectionChanged(
                 tabUnselectedAction = {
-                    updateBottomTabItemColors(it.customView, false, getDeselectedTabDrawableIds()[it.position])
+                    val pos = it.position
+                    val deselectedIds = getDeselectedTabDrawableIds()
+                    it.customView?.let { view ->
+                        if (pos < deselectedIds.size) {
+                            view.findViewById<ImageView>(R.id.tab_item_icon)?.apply {
+                                setImageResource(deselectedIds[pos])
+                                clearColorFilter()
+                            }
+                        }
+                        view.findViewById<TextView>(R.id.tab_item_label)?.setTextColor(Color.parseColor("#999999"))
+                    }
                 },
                 tabSelectedAction = {
+                    // 无权限时阻止切换到 tab2/tab3
+                    if (!hasPermission && it.position > 0) {
+                        binding.mainTabsHolder.getTabAt(0)?.select()
+                        return@onTabSelectionChanged
+                    }
                     binding.mainMenu.closeSearch()
                     binding.mainViewPager.currentItem = it.position
-                    updateBottomTabItemColors(it.customView, true, getSelectedTabDrawableIds()[it.position])
+                    val selectedIds = getSelectedTabDrawableIds()
+                    it.customView?.let { view ->
+                        if (it.position < selectedIds.size) {
+                            view.findViewById<ImageView>(R.id.tab_item_icon)?.apply {
+                                setImageResource(selectedIds[it.position])
+                                clearColorFilter()
+                            }
+                        }
+                        view.findViewById<TextView>(R.id.tab_item_label)?.setTextColor(Color.parseColor("#1E1E1E"))
+                    }
                 }
             )
 
@@ -412,27 +544,51 @@ class MainActivity : SimpleActivity() {
 
     private fun setupTabColors() {
         binding.apply {
-            val activeView = mainTabsHolder.getTabAt(mainViewPager.currentItem)?.customView
-            updateBottomTabItemColors(activeView, true, getSelectedTabDrawableIds()[mainViewPager.currentItem])
+            val currentItem = mainViewPager.currentItem
+            val selectedIds = getSelectedTabDrawableIds()
+            val deselectedIds = getDeselectedTabDrawableIds()
 
-            getInactiveTabIndexes(mainViewPager.currentItem).forEach { index ->
-                val inactiveView = mainTabsHolder.getTabAt(index)?.customView
-                updateBottomTabItemColors(inactiveView, false, getDeselectedTabDrawableIds()[index])
+            // 激活 tab
+            mainTabsHolder.getTabAt(currentItem)?.customView?.let { view ->
+                if (currentItem < selectedIds.size) {
+                    view.findViewById<ImageView>(R.id.tab_item_icon)?.apply {
+                        setImageResource(selectedIds[currentItem])
+                        clearColorFilter()
+                    }
+                }
+                view.findViewById<TextView>(R.id.tab_item_label)?.setTextColor(Color.parseColor("#1E1E1E"))
             }
 
-            val bottomBarColor = getBottomNavigationBackgroundColor()
-            mainTabsHolder.setBackgroundColor(bottomBarColor)
+            // 非激活 tab
+            getInactiveTabIndexes(currentItem).forEach { index ->
+                mainTabsHolder.getTabAt(index)?.customView?.let { view ->
+                    if (index < deselectedIds.size) {
+                        view.findViewById<ImageView>(R.id.tab_item_icon)?.apply {
+                            setImageResource(deselectedIds[index])
+                            clearColorFilter()
+                        }
+                    }
+                    view.findViewById<TextView>(R.id.tab_item_label)?.setTextColor(Color.parseColor("#999999"))
+                }
+            }
+
+            // 无权限时特殊处理
+            if (!hasPermission) {
+                disableTabsExceptFirst()
+            }
+
+            mainTabsHolder.setBackgroundColor(Color.parseColor("#F3F6FE"))
         }
     }
 
     private fun getTabIcon(position: Int): Drawable {
         val drawableId = when (position) {
-            0 -> R.drawable.ic_folder_vector
-            1 -> R.drawable.ic_clock_vector
-            else -> R.drawable.ic_storage_vector
+            0 -> R.mipmap.ic_tab_files_unselected
+            1 -> R.mipmap.ic_tab_recents_unselected
+            else -> R.mipmap.ic_tab_storage_unselected
         }
 
-        return resources.getColoredDrawableWithColor(drawableId, getProperTextColor())
+        return resources.getDrawable(drawableId, theme)
     }
 
     private fun getTabLabel(position: Int): String {
@@ -688,15 +844,15 @@ class MainActivity : SimpleActivity() {
         val icons = ArrayList<Int>()
 
         if (showTabs and TAB_FILES != 0) {
-            icons.add(R.drawable.ic_folder_vector)
+            icons.add(R.mipmap.ic_tab_files_selected)
         }
 
         if (showTabs and TAB_RECENT_FILES != 0) {
-            icons.add(R.drawable.ic_clock_filled_vector)
+            icons.add(R.mipmap.ic_tab_recents_selected)
         }
 
         if (showTabs and TAB_STORAGE_ANALYSIS != 0) {
-            icons.add(R.drawable.ic_storage_vector)
+            icons.add(R.mipmap.ic_tab_storage_selected)
         }
 
         return icons
@@ -707,15 +863,15 @@ class MainActivity : SimpleActivity() {
         val icons = ArrayList<Int>()
 
         if (showTabs and TAB_FILES != 0) {
-            icons.add(R.drawable.ic_folder_outline_vector)
+            icons.add(R.mipmap.ic_tab_files_unselected)
         }
 
         if (showTabs and TAB_RECENT_FILES != 0) {
-            icons.add(R.drawable.ic_clock_vector)
+            icons.add(R.mipmap.ic_tab_recents_unselected)
         }
 
         if (showTabs and TAB_STORAGE_ANALYSIS != 0) {
-            icons.add(R.drawable.ic_storage_vector)
+            icons.add(R.mipmap.ic_tab_storage_unselected)
         }
 
         return icons
