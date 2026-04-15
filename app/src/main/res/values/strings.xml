@@ -66,6 +66,11 @@
     <string name="cancel">Cancel</string>
     <string name="ok">OK</string>
 
+    <!-- View type -->
+    <string name="recent_files">Recent files</string>
+    <string name="view_type_grid">Grid</string>
+    <string name="view_type_list">List</string>
+
     <!-- Settings -->
     <string name="enable_root_access">Enable root access</string>
     <string name="press_back_twice">Require pressing Back twice to leave the app</string>

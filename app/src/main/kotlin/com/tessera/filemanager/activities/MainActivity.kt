@@ -64,8 +64,10 @@ import com.tessera.filemanager.BuildConfig
 import com.tessera.filemanager.R
 import com.tessera.filemanager.adapters.ViewPagerAdapter
 import com.tessera.filemanager.compose.FileManagerHeader
+import com.tessera.filemanager.compose.HeaderMode
 import com.tessera.filemanager.compose.NoPermissionScreen
 import com.tessera.filemanager.compose.SortingDialog
+import com.tessera.filemanager.compose.ViewTypeDialog
 import com.tessera.filemanager.databinding.ActivityMainBinding
 import com.tessera.filemanager.dialogs.ChangeSortingDialog
 import com.tessera.filemanager.dialogs.ChangeViewTypeDialog
@@ -307,37 +309,64 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun setupComposeHeader() {
-        binding.composeHeaderView.setContent {
-            val currentFragment = getCurrentFragment()
-            val path = (currentFragment as? ItemsFragment)?.currentPath ?: ""
-            val favorites = config.favorites
+        val currentTab = binding.mainViewPager.currentItem
+        val currentTabType = mTabsToShow.getOrNull(currentTab)
 
-            FileManagerHeader(
-                onSortClick = { showSortingDialog() },
-                onFavoriteClick = {
-                    if (favorites.contains(path)) removeFavorite() else addFavorite()
-                },
-                isFavorited = favorites.contains(path),
-                onSearchTextChanged = { text ->
-                    getCurrentFragment()?.searchQueryChanged(text)
-                },
-                onSearchSubmit = { text ->
-                    getCurrentFragment()?.searchQueryChanged(text)
-                },
-                onChangeViewType = { changeViewType() },
-                onToggleHidden = { tryToggleTemporarilyShowHidden() },
-                showHiddenLabel = if (config.temporarilyShowHidden) "Stop showing hidden" else "Temporarily show hidden",
-                onSettings = { launchSettings() },
-                onAbout = { launchAbout() }
-            )
+        binding.composeHeaderView.setContent {
+            when (currentTabType) {
+                TAB_FILES -> {
+                    val currentFragment = getCurrentFragment()
+                    val path = (currentFragment as? ItemsFragment)?.currentPath ?: ""
+                    val favorites = config.favorites
+
+                    FileManagerHeader(
+                        title = "file",
+                        headerMode = HeaderMode.FILES,
+                        onSortClick = { showSortingDialog() },
+                        onFavoriteClick = {
+                            if (favorites.contains(path)) removeFavorite() else addFavorite()
+                        },
+                        isFavorited = favorites.contains(path),
+                        onSearchTextChanged = { text ->
+                            getCurrentFragment()?.searchQueryChanged(text)
+                        },
+                        onSearchSubmit = { text ->
+                            getCurrentFragment()?.searchQueryChanged(text)
+                        },
+                        onChangeViewType = { changeViewType() },
+                        onToggleHidden = { tryToggleTemporarilyShowHidden() },
+                        showHiddenLabel = if (config.temporarilyShowHidden) "Stop showing hidden" else "Temporarily show hidden",
+                        onSettings = { launchSettings() },
+                        onAbout = { launchAbout() }
+                    )
+                }
+                TAB_RECENT_FILES -> {
+                    FileManagerHeader(
+                        title = getString(R.string.recent_files),
+                        headerMode = HeaderMode.RECENTS,
+                        onSearchTextChanged = { text ->
+                            getCurrentFragment()?.searchQueryChanged(text)
+                        },
+                        onSearchSubmit = { text ->
+                            getCurrentFragment()?.searchQueryChanged(text)
+                        },
+                        onGridToggleClick = { showViewTypeDialog() },
+                        onChangeViewType = { showViewTypeDialog() },
+                        onToggleHidden = { tryToggleTemporarilyShowHidden() },
+                        showHiddenLabel = if (config.temporarilyShowHidden) "Stop showing hidden" else "Temporarily show hidden",
+                        onSettings = { launchSettings() },
+                        onAbout = { launchAbout() }
+                    )
+                }
+            }
         }
     }
 
     private fun updateHeaderVisibility() {
         if (!hasPermission) return
         val currentTab = binding.mainViewPager.currentItem
-        val isFilesTab = mTabsToShow.getOrNull(currentTab) == TAB_FILES
-        if (isFilesTab) {
+        val currentTabType = mTabsToShow.getOrNull(currentTab)
+        if (currentTabType == TAB_FILES || currentTabType == TAB_RECENT_FILES) {
             binding.composeHeaderView.visibility = View.VISIBLE
             setupComposeHeader()
         } else {
@@ -698,6 +727,20 @@ class MainActivity : SimpleActivity() {
                 it?.refreshFragment()
             }
         }
+    }
+
+    private fun showViewTypeDialog() {
+        val currentViewType = config.viewType
+        ViewTypeDialog(
+            context = this,
+            currentViewType = currentViewType,
+            onConfirm = { viewType ->
+                config.viewType = viewType
+                getAllFragments().forEach {
+                    it?.refreshFragment()
+                }
+            }
+        ).show()
     }
 
     private fun tryToggleTemporarilyShowHidden() {

@@ -43,8 +43,11 @@ import com.tessera.filemanager.R
  * 文件管理器头部组件
  *
  * 包含标题栏（标题 + 排序/收藏/更多图标）、搜索栏、以及更多弹出菜单。
+ * 支持 Files 和 Recent files 两种模式。
  *
- * @param onSortClick 排序按钮点击回调
+ * @param title 标题文字
+ * @param headerMode 头部模式：FILES 显示排序图标，RECENTS 显示网格切换图标
+ * @param onSortClick 排序按钮点击回调（Files 模式）
  * @param onFavoriteClick 收藏按钮点击回调
  * @param isFavorited 是否已收藏（预留扩展用）
  * @param onSearchTextChanged 搜索文本变化回调
@@ -54,20 +57,24 @@ import com.tessera.filemanager.R
  * @param showHiddenLabel 隐藏文件菜单项的动态文本
  * @param onSettings 设置回调
  * @param onAbout 关于回调
+ * @param onGridToggleClick 网格切换按钮点击回调（Recents 模式）
  */
 @Composable
 fun FileManagerHeader(
-    onSortClick: () -> Unit,
-    onFavoriteClick: () -> Unit,
-    isFavorited: Boolean,
+    title: String = "file",
+    headerMode: HeaderMode = HeaderMode.FILES,
+    onSortClick: () -> Unit = {},
+    onFavoriteClick: () -> Unit = {},
+    isFavorited: Boolean = false,
     onSearchTextChanged: (String) -> Unit,
     onSearchSubmit: (String) -> Unit,
     // 更多菜单回调
-    onChangeViewType: () -> Unit,
-    onToggleHidden: () -> Unit,
-    showHiddenLabel: String,
-    onSettings: () -> Unit,
-    onAbout: () -> Unit
+    onChangeViewType: () -> Unit = {},
+    onToggleHidden: () -> Unit = {},
+    showHiddenLabel: String = "",
+    onSettings: () -> Unit = {},
+    onAbout: () -> Unit = {},
+    onGridToggleClick: () -> Unit = {}
 ) {
     // 搜索文本状态
     var searchText by remember { mutableStateOf("") }
@@ -91,7 +98,7 @@ fun FileManagerHeader(
         ) {
             // 标题文字
             Text(
-                text = "file",
+                text = title,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Medium,
                 color = TitleColor
@@ -100,15 +107,30 @@ fun FileManagerHeader(
             // 填充剩余空间
             Spacer(modifier = Modifier.weight(1f))
 
-            // 排序图标
-            Image(
-                painter = painterResource(id = R.mipmap.ic_header_sort),
-                contentDescription = "排序",
-                modifier = Modifier
-                    .size(20.dp)
-                    .clickable { onSortClick() },
-                contentScale = ContentScale.Fit
-            )
+            when (headerMode) {
+                HeaderMode.FILES -> {
+                    // 排序图标
+                    Image(
+                        painter = painterResource(id = R.mipmap.ic_header_sort),
+                        contentDescription = "排序",
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clickable { onSortClick() },
+                        contentScale = ContentScale.Fit
+                    )
+                }
+                HeaderMode.RECENTS -> {
+                    // 网格切换图标
+                    Image(
+                        painter = painterResource(id = R.mipmap.ic_header_grid),
+                        contentDescription = "切换布局",
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clickable { onGridToggleClick() },
+                        contentScale = ContentScale.Fit
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.width(24.dp))
 
@@ -223,6 +245,14 @@ fun FileManagerHeader(
             }
         }
     }
+}
+
+/**
+ * 头部模式枚举
+ */
+enum class HeaderMode {
+    FILES,
+    RECENTS
 }
 
 /**
