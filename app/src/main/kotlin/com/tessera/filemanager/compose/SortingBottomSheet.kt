@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -141,7 +142,7 @@ fun SortingBottomSheetContent(
         ) {
             // 标题
             Text(
-                text = "Sort by",
+                text = stringResource(R.string.sort_by),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = TitleColor,
@@ -150,25 +151,25 @@ fun SortingBottomSheetContent(
 
             // 排序方式选项组
             SortOptionItem(
-                text = "Name",
+                text = stringResource(R.string.sort_name),
                 isSelected = selectedSortBy == SORT_BY_NAME,
                 modifier = Modifier.padding(top = 20.dp),
                 onClick = { selectedSortBy = SORT_BY_NAME }
             )
             SortOptionItem(
-                text = "Size",
+                text = stringResource(R.string.sort_size),
                 isSelected = selectedSortBy == SORT_BY_SIZE,
                 modifier = Modifier.padding(top = 18.dp),
                 onClick = { selectedSortBy = SORT_BY_SIZE }
             )
             SortOptionItem(
-                text = "Last modified",
+                text = stringResource(R.string.sort_last_modified),
                 isSelected = selectedSortBy == SORT_BY_DATE_MODIFIED,
                 modifier = Modifier.padding(top = 18.dp),
                 onClick = { selectedSortBy = SORT_BY_DATE_MODIFIED }
             )
             SortOptionItem(
-                text = "Extension",
+                text = stringResource(R.string.sort_extension),
                 isSelected = selectedSortBy == SORT_BY_EXTENSION,
                 modifier = Modifier.padding(top = 18.dp),
                 onClick = { selectedSortBy = SORT_BY_EXTENSION }
@@ -183,13 +184,13 @@ fun SortingBottomSheetContent(
 
             // 排序顺序选项组
             SortOptionItem(
-                text = "Ascending",
+                text = stringResource(R.string.sort_ascending),
                 isSelected = isAscending,
                 modifier = Modifier.padding(top = 18.dp),
                 onClick = { isAscending = true }
             )
             SortOptionItem(
-                text = "Descending",
+                text = stringResource(R.string.sort_descending),
                 isSelected = !isAscending,
                 modifier = Modifier.padding(top = 18.dp),
                 onClick = { isAscending = false }
@@ -206,7 +207,7 @@ fun SortingBottomSheetContent(
             // 仅当 Name 被选中时可见
             AnimatedVisibility(visible = selectedSortBy == SORT_BY_NAME) {
                 CheckOptionItem(
-                    text = "Sort numeric parts by actual value",
+                    text = stringResource(R.string.sort_numeric_parts),
                     isChecked = useNumericSort,
                     modifier = Modifier.padding(top = 18.dp),
                     onClick = { useNumericSort = !useNumericSort }
@@ -215,7 +216,7 @@ fun SortingBottomSheetContent(
 
             // 复选框选项: "Use for this folder only"
             CheckOptionItem(
-                text = "Use for this folder only",
+                text = stringResource(R.string.use_for_this_folder_only),
                 isChecked = useForThisFolder,
                 modifier = Modifier.padding(top = 18.dp),
                 onClick = { useForThisFolder = !useForThisFolder }
@@ -241,7 +242,7 @@ fun SortingBottomSheetContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Cancel",
+                        text = stringResource(R.string.cancel),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = ButtonColor
@@ -273,7 +274,7 @@ fun SortingBottomSheetContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "OK",
+                        text = stringResource(R.string.ok),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = ButtonColor
