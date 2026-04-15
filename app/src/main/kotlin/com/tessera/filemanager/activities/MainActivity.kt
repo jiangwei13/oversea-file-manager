@@ -63,7 +63,9 @@ import com.tessera.commons.models.Release
 import com.tessera.filemanager.BuildConfig
 import com.tessera.filemanager.R
 import com.tessera.filemanager.adapters.ViewPagerAdapter
+import com.tessera.filemanager.compose.FileManagerHeader
 import com.tessera.filemanager.compose.NoPermissionScreen
+import com.tessera.filemanager.compose.SortingDialog
 import com.tessera.filemanager.databinding.ActivityMainBinding
 import com.tessera.filemanager.dialogs.ChangeSortingDialog
 import com.tessera.filemanager.dialogs.ChangeViewTypeDialog
@@ -159,6 +161,7 @@ class MainActivity : SimpleActivity() {
         }
 
         refreshMenuItems()
+        updateHeaderVisibility()
         updateMenuColors()
         setupTabColors()
 
@@ -197,10 +200,7 @@ class MainActivity : SimpleActivity() {
         }
 
         val currentFragment = getCurrentFragment()
-        if (binding.mainMenu.isSearchOpen) {
-            binding.mainMenu.closeSearch()
-            return true
-        } else if (currentFragment is RecentsFragment || currentFragment is StorageFragment) {
+        if (currentFragment is RecentsFragment || currentFragment is StorageFragment) {
             return false
         } else if ((currentFragment as ItemsFragment).getBreadcrumbs().getItemCount() <= 1) {
             if (!wasBackJustPressed && config.pressBackTwice) {
@@ -223,75 +223,11 @@ class MainActivity : SimpleActivity() {
     }
 
     fun refreshMenuItems() {
-        val currentFragment = getCurrentFragment() ?: return
-        val isCreateDocumentIntent = intent.action == Intent.ACTION_CREATE_DOCUMENT
-        val currentViewType = config.getFolderViewType(currentFragment.currentPath)
-        val favorites = config.favorites
-
-        binding.mainMenu.requireToolbar().menu.apply {
-            findItem(R.id.sort).isVisible = currentFragment is ItemsFragment
-            findItem(R.id.change_view_type).isVisible = currentFragment !is StorageFragment
-
-            findItem(R.id.add_favorite).isVisible = currentFragment is ItemsFragment && !favorites.contains(currentFragment.currentPath)
-            findItem(R.id.remove_favorite).isVisible = currentFragment is ItemsFragment && favorites.contains(currentFragment.currentPath)
-            findItem(R.id.go_to_favorite).isVisible = currentFragment is ItemsFragment && favorites.isNotEmpty()
-
-            findItem(R.id.toggle_filename).isVisible = currentViewType == VIEW_TYPE_GRID && currentFragment !is StorageFragment
-            findItem(R.id.go_home).isVisible = currentFragment is ItemsFragment && currentFragment.currentPath != config.homeFolder
-            findItem(R.id.set_as_home).isVisible = currentFragment is ItemsFragment && currentFragment.currentPath != config.homeFolder
-
-            findItem(R.id.temporarily_show_hidden).isVisible = !config.shouldShowHidden() && currentFragment !is StorageFragment
-            findItem(R.id.stop_showing_hidden).isVisible = config.temporarilyShowHidden && currentFragment !is StorageFragment
-
-            findItem(R.id.column_count).isVisible = currentViewType == VIEW_TYPE_GRID && currentFragment !is StorageFragment
-
-            findItem(R.id.more_apps_from_us).isVisible = !resources.getBoolean(R.bool.hide_google_relations)
-            findItem(R.id.settings).isVisible = !isCreateDocumentIntent
-            findItem(R.id.about).isVisible = !isCreateDocumentIntent
-        }
+        // 菜单已由 Compose header 接管
     }
 
     private fun setupOptionsMenu() {
-        binding.mainMenu.apply {
-            requireToolbar().inflateMenu(R.menu.menu)
-            toggleHideOnScroll(false)
-            setupMenu()
-
-            onSearchClosedListener = {
-                getAllFragments().forEach {
-                    it?.searchQueryChanged("")
-                }
-            }
-
-            onSearchTextChangedListener = { text ->
-                getCurrentFragment()?.searchQueryChanged(text)
-            }
-
-            requireToolbar().setOnMenuItemClickListener { menuItem ->
-                if (getCurrentFragment() == null) {
-                    return@setOnMenuItemClickListener true
-                }
-
-                when (menuItem.itemId) {
-                    R.id.go_home -> goHome()
-                    R.id.go_to_favorite -> goToFavorite()
-                    R.id.sort -> showSortingDialog()
-                    R.id.add_favorite -> addFavorite()
-                    R.id.remove_favorite -> removeFavorite()
-                    R.id.toggle_filename -> toggleFilenameVisibility()
-                    R.id.set_as_home -> setAsHome()
-                    R.id.change_view_type -> changeViewType()
-                    R.id.temporarily_show_hidden -> tryToggleTemporarilyShowHidden()
-                    R.id.stop_showing_hidden -> tryToggleTemporarilyShowHidden()
-                    R.id.column_count -> changeColumnCount()
-                    R.id.more_apps_from_us -> launchMoreAppsFromUsIntent()
-                    R.id.settings -> launchSettings()
-                    R.id.about -> launchAbout()
-                    else -> return@setOnMenuItemClickListener false
-                }
-                return@setOnMenuItemClickListener true
-            }
-        }
+        // 菜单已由 Compose header 接管
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -313,7 +249,7 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun updateMenuColors() {
-        binding.mainMenu.updateColors()
+        // mainMenu 已移除
     }
 
     private fun storeStateVariables() {
@@ -351,7 +287,6 @@ class MainActivity : SimpleActivity() {
     private fun showNoPermissionUI() {
         hasPermission = false
         binding.mainViewPager.visibility = View.GONE
-        binding.mainMenu.visibility = View.GONE
         binding.noPermissionComposeView.visibility = View.VISIBLE
         binding.noPermissionComposeView.setContent {
             NoPermissionScreen(onAllowAccessClick = {
@@ -365,9 +300,49 @@ class MainActivity : SimpleActivity() {
         hasPermission = true
         binding.noPermissionComposeView.visibility = View.GONE
         binding.mainViewPager.visibility = View.VISIBLE
-        binding.mainMenu.visibility = View.VISIBLE
+        // 判断当前是否在 Files tab，显示对应头部
+        updateHeaderVisibility()
         enableAllTabs()
         setupTabColors()
+    }
+
+    private fun setupComposeHeader() {
+        binding.composeHeaderView.setContent {
+            val currentFragment = getCurrentFragment()
+            val path = (currentFragment as? ItemsFragment)?.currentPath ?: ""
+            val favorites = config.favorites
+
+            FileManagerHeader(
+                onSortClick = { showSortingDialog() },
+                onFavoriteClick = {
+                    if (favorites.contains(path)) removeFavorite() else addFavorite()
+                },
+                isFavorited = favorites.contains(path),
+                onSearchTextChanged = { text ->
+                    getCurrentFragment()?.searchQueryChanged(text)
+                },
+                onSearchSubmit = { text ->
+                    getCurrentFragment()?.searchQueryChanged(text)
+                },
+                onChangeViewType = { changeViewType() },
+                onToggleHidden = { tryToggleTemporarilyShowHidden() },
+                showHiddenLabel = if (config.temporarilyShowHidden) "Stop showing hidden" else "Temporarily show hidden",
+                onSettings = { launchSettings() },
+                onAbout = { launchAbout() }
+            )
+        }
+    }
+
+    private fun updateHeaderVisibility() {
+        if (!hasPermission) return
+        val currentTab = binding.mainViewPager.currentItem
+        val isFilesTab = mTabsToShow.getOrNull(currentTab) == TAB_FILES
+        if (isFilesTab) {
+            binding.composeHeaderView.visibility = View.VISIBLE
+            setupComposeHeader()
+        } else {
+            binding.composeHeaderView.visibility = View.GONE
+        }
     }
 
     private fun requestStoragePermission() {
@@ -461,6 +436,7 @@ class MainActivity : SimpleActivity() {
                         (it as? ItemOperationsListener)?.finishActMode()
                     }
                     refreshMenuItems()
+                    updateHeaderVisibility()
                 }
             })
             currentItem = config.lastUsedViewPagerPage
@@ -523,7 +499,6 @@ class MainActivity : SimpleActivity() {
                         binding.mainTabsHolder.getTabAt(0)?.select()
                         return@onTabSelectionChanged
                     }
-                    binding.mainMenu.closeSearch()
                     binding.mainViewPager.currentItem = it.position
                     val selectedIds = getSelectedTabDrawableIds()
                     it.customView?.let { view ->
@@ -633,9 +608,24 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun showSortingDialog() {
-        ChangeSortingDialog(this, getCurrentFragment()!!.currentPath) {
-            (getCurrentFragment() as? ItemsFragment)?.refreshFragment()
-        }
+        val path = getCurrentFragment()!!.currentPath
+        val currentSorting = config.getFolderSorting(path)
+        val hasCustom = config.hasCustomSorting(path)
+
+        SortingDialog(
+            context = this,
+            currentSorting = currentSorting,
+            hasCustomSorting = hasCustom,
+            onConfirm = { sorting, useForFolder ->
+                if (useForFolder) {
+                    config.saveCustomSorting(path, sorting)
+                } else {
+                    config.removeCustomSorting(path)
+                    config.sorting = sorting
+                }
+                (getCurrentFragment() as? ItemsFragment)?.refreshFragment()
+            }
+        ).show()
     }
 
     private fun addFavorite() {
@@ -832,9 +822,6 @@ class MainActivity : SimpleActivity() {
     }
 
     fun openedDirectory() {
-        if (binding.mainMenu.isSearchOpen) {
-            binding.mainMenu.closeSearch()
-        }
     }
 
     private fun getInactiveTabIndexes(activeIndex: Int) = (0 until binding.mainTabsHolder.tabCount).filter { it != activeIndex }

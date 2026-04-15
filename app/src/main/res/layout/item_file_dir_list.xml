@@ -5,23 +5,24 @@
     android:id="@+id/item_frame"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/tiny_margin"
-    android:paddingTop="@dimen/tiny_margin"
-    android:paddingBottom="@dimen/tiny_margin">
+    android:layout_marginStart="20dp"
+    android:layout_marginEnd="20dp"
+    android:layout_marginBottom="8dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/item_holder"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="@dimen/small_margin"
-        android:paddingEnd="@dimen/bigger_margin">
+        android:layout_height="62dp"
+        android:background="@drawable/bg_list_item_rounded"
+        android:paddingStart="11dp"
+        android:paddingEnd="12dp">
 
         <ImageView
             android:id="@+id/item_icon"
-            android:layout_width="@dimen/file_picker_icon_size"
-            android:layout_height="@dimen/file_picker_icon_size"
-            android:padding="@dimen/medium_margin"
-            android:src="@drawable/ic_folder_vector"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@mipmap/ic_folder_teal"
+            android:scaleType="fitCenter"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -30,43 +31,60 @@
             android:id="@+id/item_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:ellipsize="middle"
             android:maxLines="1"
-            android:paddingStart="@dimen/tiny_margin"
-            android:textSize="@dimen/normal_text_size"
+            android:paddingStart="10dp"
+            android:textColor="#1E1E1E"
+            android:textSize="16sp"
+            android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@+id/item_details"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/item_chevron"
             app:layout_constraintStart_toEndOf="@id/item_icon"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.5"
             app:layout_constraintVertical_chainStyle="packed"
-            tools:text="Directory" />
+            tools:text="18touch_helpers" />
 
         <TextView
             android:id="@+id/item_details"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:alpha="0.6"
-            android:paddingStart="@dimen/tiny_margin"
-            android:textSize="@dimen/smaller_text_size"
+            android:layout_marginEnd="8dp"
+            android:paddingStart="10dp"
+            android:paddingTop="3dp"
+            android:textColor="#787878"
+            android:textSize="12sp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/item_date"
+            app:layout_constraintEnd_toStartOf="@+id/item_chevron"
             app:layout_constraintStart_toEndOf="@id/item_icon"
             app:layout_constraintTop_toBottomOf="@+id/item_name"
             app:layout_constraintVertical_bias="0.5"
-            tools:text="1 KB" />
+            tools:text="1 item" />
 
         <TextView
             android:id="@+id/item_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:alpha="0.6"
+            android:layout_marginEnd="8dp"
+            android:visibility="gone"
             android:gravity="end"
-            android:textSize="@dimen/smaller_text_size"
+            android:textColor="#787878"
+            android:textSize="12sp"
             app:layout_constraintBottom_toBottomOf="@+id/item_details"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/item_chevron"
             app:layout_constraintTop_toTopOf="@+id/item_details"
             tools:text="1.1.1970" />
+
+        <ImageView
+            android:id="@+id/item_chevron"
+            android:layout_width="8dp"
+            android:layout_height="14dp"
+            android:src="@mipmap/ic_chevron_right"
+            android:scaleType="fitCenter"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </FrameLayout>

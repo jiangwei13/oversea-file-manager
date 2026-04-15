@@ -5,21 +5,24 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.tessera.commons.views.MySearchMenu
-        android:id="@+id/main_menu"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-
     <RelativeLayout
         android:id="@+id/main_holder"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:layout_height="match_parent">
+
+        <!-- 文件管理器 Compose 头部 -->
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/compose_header_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:visibility="gone" />
 
         <com.tessera.commons.views.MyViewPager
             android:id="@+id/main_view_pager"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_below="@+id/compose_header_view"
             android:layout_above="@+id/main_tabs_holder" />
 
         <androidx.compose.ui.platform.ComposeView

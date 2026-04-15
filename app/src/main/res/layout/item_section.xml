@@ -4,36 +4,32 @@
     android:id="@+id/item_frame"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
-    android:paddingTop="@dimen/normal_margin"
-    android:paddingBottom="@dimen/tiny_margin">
+    android:paddingTop="20dp"
+    android:paddingBottom="4dp">
 
     <RelativeLayout
         android:id="@+id/item_holder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingEnd="@dimen/activity_margin">
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp">
 
         <ImageView
             android:id="@+id/item_icon"
-            android:layout_width="@dimen/file_picker_icon_size"
-            android:layout_height="@dimen/file_picker_icon_size"
-            android:layout_centerVertical="true"
-            android:padding="@dimen/medium_margin"
-            android:src="@drawable/ic_folder_vector" />
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/item_section"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_toEndOf="@+id/item_icon"
-            android:paddingTop="@dimen/activity_margin"
-            android:paddingEnd="@dimen/normal_margin"
-            android:paddingBottom="@dimen/activity_margin"
-            android:textSize="@dimen/bigger_text_size"
-            tools:text="/storage/emulated/0" />
+            android:textColor="#1E1E1E"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            tools:text="Internal" />
 
     </RelativeLayout>
 </FrameLayout>

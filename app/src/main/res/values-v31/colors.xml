@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 覆盖动态主题颜色，与设计稿保持一致 -->
+    <color name="you_status_bar_color">#FFF3F6FE</color>
+    <color name="you_contextual_status_bar_color">#FF56ABAD</color>
+    <color name="you_background_color">#FFF3F6FE</color>
+    <color name="you_bottom_bar_color">#FFF3F6FE</color>
+    <color name="you_neutral_text_color">#FF1E1E1E</color>
+    <color name="you_primary_color">#FF56ABAD</color>
+    <color name="you_primary_dark_color">#FF469A9C</color>
+    <color name="you_dialog_background_color">#FFFFFFFF</color>
+    <color name="you_surface_color">#FFF3F6FE</color>
+    <color name="you_selected_item_background_color">#FFE2FEFF</color>
+    <color name="you_ripple_color">#FFE0E0E0</color>
+</resources>

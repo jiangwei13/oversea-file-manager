@@ -45,15 +45,16 @@ abstract class MyViewPagerFragment<BINDING : MyViewPagerFragment.InnerBinding>(c
     }
 
     fun updateIsCreateDocumentIntent(isCreateDocumentIntent: Boolean) {
-        val iconId = if (isCreateDocumentIntent) {
-            R.drawable.ic_check_vector
-        } else {
-            R.drawable.ic_plus_vector
-        }
-
         this.isCreateDocumentIntent = isCreateDocumentIntent
-        val fabIcon = context.resources.getColoredDrawableWithColor(iconId, context.getProperPrimaryColor().getContrastColor())
-        innerBinding.itemsFab?.setImageDrawable(fabIcon)
+        if (isCreateDocumentIntent) {
+            // 创建文档模式：恢复普通 FAB 样式，显示勾选图标
+            innerBinding.itemsFab?.clearFabImage()
+            val fabIcon = context.resources.getColoredDrawableWithColor(R.drawable.ic_check_vector, context.getProperPrimaryColor().getContrastColor())
+            innerBinding.itemsFab?.setImageDrawable(fabIcon)
+        } else {
+            // 正常模式：使用设计稿中的自定义 FAB 图标
+            innerBinding.itemsFab?.setFabImage(R.mipmap.ic_fab_plus)
+        }
     }
 
     fun handleFileDeleting(files: ArrayList<FileDirItem>, hasFolder: Boolean) {

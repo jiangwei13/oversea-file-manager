@@ -30,16 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tessera.filemanager.R
 
-// 页面背景色
-private val PageBackground = Color(0xFFF3F6FE)
-// 搜索栏文字颜色
-private val SearchHintColor = Color(0xFF8B8B8B)
-// 描述文字颜色
-private val DescriptionColor = Color(0xFF4B4B4B)
-// 按钮背景色
-private val ButtonColor = Color(0xFF56ABAD)
-// 搜索栏边框色
-private val SearchBorderColor = Color(0xFF56ABAD)
 
 @Composable
 fun NoPermissionScreen(onAllowAccessClick: () -> Unit) {

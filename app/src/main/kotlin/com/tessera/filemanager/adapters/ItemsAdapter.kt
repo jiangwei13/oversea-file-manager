@@ -1045,16 +1045,21 @@ class ItemsAdapter(
                             color = properPrimaryColor
                         )
                     }
-                itemName?.setTextColor(textColor)
+                if (isListViewType) {
+                    // 列表视图使用设计稿指定的颜色
+                    itemName?.setTextColor(android.graphics.Color.parseColor("#1E1E1E"))
+                    itemDetails?.setTextColor(android.graphics.Color.parseColor("#787878"))
+                    itemDate?.setTextColor(android.graphics.Color.parseColor("#787878"))
+                } else {
+                    itemName?.setTextColor(textColor)
+                    itemDetails?.setTextColor(textColor)
+                    itemDate?.setTextColor(textColor)
+                }
                 itemName?.setTextSize(
                     TypedValue.COMPLEX_UNIT_PX,
                     if (isListViewType) fontSize else smallerFontSize
                 )
-
-                itemDetails?.setTextColor(textColor)
-                itemDetails?.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
-
-                itemDate?.setTextColor(textColor)
+                itemDetails?.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (isListViewType) smallerFontSize else fontSize)
                 itemDate?.setTextSize(TypedValue.COMPLEX_UNIT_PX, smallerFontSize)
 
                 itemCheck?.beVisibleIf(isSelected)
@@ -1138,9 +1143,8 @@ class ItemsAdapter(
     }
 
     fun initDrawables() {
-        folderDrawable =
-            resources.getColoredDrawableWithColor(R.drawable.ic_folder_vector, properPrimaryColor)
-        folderDrawable.alpha = 180
+        // 使用设计稿中的 teal 文件夹图标
+        folderDrawable = resources.getDrawable(R.mipmap.ic_folder_teal, activity.theme)
         fileDrawable = resources.getDrawable(R.drawable.ic_file_generic)
         fileDrawables = getFilePlaceholderDrawables(activity)
     }
