@@ -362,7 +362,7 @@ class MimeTypesActivity : SimpleActivity(), ItemOperationsListener {
         }
 
         storedItems = items
-        ItemsAdapter(this as SimpleActivity, storedItems, this, binding.mimetypesList, false, null) {
+        ItemsAdapter(this as SimpleActivity, storedItems, this, binding.mimetypesList, false, null, canHaveIndividualViewType = false) {
             tryOpenPathIntent((it as ListItem).path, false)
         }.apply {
             setupZoomListener(zoomListener)
@@ -403,7 +403,8 @@ class MimeTypesActivity : SimpleActivity(), ItemOperationsListener {
             context = this,
             currentViewType = currentViewType,
             onConfirm = { viewType ->
-                config.saveFolderViewType(currentMimeType, viewType)
+                config.removeFolderViewType(currentMimeType)
+                config.viewType = viewType
                 recreateList()
                 setupLayoutManager()
                 refreshMenuItems()

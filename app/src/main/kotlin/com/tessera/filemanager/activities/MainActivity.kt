@@ -743,7 +743,8 @@ class MainActivity : SimpleActivity() {
             context = this,
             currentViewType = currentViewType,
             onConfirm = { viewType ->
-                config.saveFolderViewType(path, viewType)
+                config.removeFolderViewType(path)
+                config.viewType = viewType
                 getAllFragments().forEach {
                     it?.refreshFragment()
                 }
