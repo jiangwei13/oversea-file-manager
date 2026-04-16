@@ -118,6 +118,7 @@ fun FileManagerHeader(
                             .clickable { onSortClick() },
                         contentScale = ContentScale.Fit
                     )
+                    Spacer(modifier = Modifier.width(24.dp))
                 }
                 HeaderMode.RECENTS -> {
                     // 网格切换图标
@@ -129,10 +130,12 @@ fun FileManagerHeader(
                             .clickable { onGridToggleClick() },
                         contentScale = ContentScale.Fit
                     )
+                    Spacer(modifier = Modifier.width(24.dp))
+                }
+                HeaderMode.STORAGE -> {
+                    // 存储空间模式不显示中间图标
                 }
             }
-
-            Spacer(modifier = Modifier.width(24.dp))
 
             // 更多图标（作为 DropdownMenu 的锚点）
             Box {
@@ -252,7 +255,8 @@ fun FileManagerHeader(
  */
 enum class HeaderMode {
     FILES,
-    RECENTS
+    RECENTS,
+    STORAGE
 }
 
 /**

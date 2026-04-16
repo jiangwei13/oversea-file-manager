@@ -358,6 +358,23 @@ class MainActivity : SimpleActivity() {
                         onAbout = { launchAbout() }
                     )
                 }
+                TAB_STORAGE_ANALYSIS -> {
+                    FileManagerHeader(
+                        title = getString(R.string.storage_space),
+                        headerMode = HeaderMode.STORAGE,
+                        onSearchTextChanged = { text ->
+                            getCurrentFragment()?.searchQueryChanged(text)
+                        },
+                        onSearchSubmit = { text ->
+                            getCurrentFragment()?.searchQueryChanged(text)
+                        },
+                        onChangeViewType = { changeViewType() },
+                        onToggleHidden = { tryToggleTemporarilyShowHidden() },
+                        showHiddenLabel = if (config.temporarilyShowHidden) "Stop showing hidden" else "Temporarily show hidden",
+                        onSettings = { launchSettings() },
+                        onAbout = { launchAbout() }
+                    )
+                }
             }
         }
     }
@@ -366,7 +383,7 @@ class MainActivity : SimpleActivity() {
         if (!hasPermission) return
         val currentTab = binding.mainViewPager.currentItem
         val currentTabType = mTabsToShow.getOrNull(currentTab)
-        if (currentTabType == TAB_FILES || currentTabType == TAB_RECENT_FILES) {
+        if (currentTabType == TAB_FILES || currentTabType == TAB_RECENT_FILES || currentTabType == TAB_STORAGE_ANALYSIS) {
             binding.composeHeaderView.visibility = View.VISIBLE
             setupComposeHeader()
         } else {

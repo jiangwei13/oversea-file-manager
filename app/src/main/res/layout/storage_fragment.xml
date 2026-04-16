@@ -6,18 +6,11 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/storage_nested_scrollview"
+    <!-- Compose 存储空间主内容 -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/storage_compose_view"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <LinearLayout
-            android:id="@+id/storage_volumes_holder"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-    </androidx.core.widget.NestedScrollView>
+        android:layout_height="match_parent" />
 
     <RelativeLayout
         android:id="@+id/search_holder"

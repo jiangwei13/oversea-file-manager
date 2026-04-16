@@ -13,26 +13,23 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.util.AttributeSet
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.os.bundleOf
-import androidx.core.view.children
-import androidx.core.view.isVisible
-import com.tessera.commons.extensions.adjustAlpha
-import com.tessera.commons.extensions.applyColorFilter
 import com.tessera.commons.extensions.beGone
+import com.tessera.commons.extensions.getProperBackgroundColor
 import com.tessera.commons.extensions.beVisible
 import com.tessera.commons.extensions.beVisibleIf
 import com.tessera.commons.extensions.fadeIn
 import com.tessera.commons.extensions.formatSize
 import com.tessera.commons.extensions.getIsPathDirectory
 import com.tessera.commons.extensions.getLongValue
-import com.tessera.commons.extensions.getProperBackgroundColor
 import com.tessera.commons.extensions.getProperPrimaryColor
 import com.tessera.commons.extensions.getStringValue
 import com.tessera.commons.extensions.normalizeString
 import com.tessera.commons.extensions.queryCursor
 import com.tessera.commons.extensions.showErrorToast
-import com.tessera.commons.extensions.updateTextColors
-import com.tessera.commons.helpers.LOWER_ALPHA
 import com.tessera.commons.helpers.SHORT_ANIMATION_DURATION
 import com.tessera.commons.helpers.VIEW_TYPE_GRID
 import com.tessera.commons.helpers.VIEW_TYPE_LIST
@@ -43,7 +40,14 @@ import com.tessera.filemanager.R
 import com.tessera.filemanager.activities.MimeTypesActivity
 import com.tessera.filemanager.activities.SimpleActivity
 import com.tessera.filemanager.adapters.ItemsAdapter
-import com.tessera.filemanager.databinding.ItemStorageVolumeBinding
+import com.tessera.filemanager.compose.StorageCategoryItem
+import com.tessera.filemanager.compose.StorageScreen
+import com.tessera.filemanager.compose.StorageImagesColor
+import com.tessera.filemanager.compose.StorageVideosColor
+import com.tessera.filemanager.compose.StorageAudioColor
+import com.tessera.filemanager.compose.StorageDocumentsColor
+import com.tessera.filemanager.compose.StorageArchivesColor
+import com.tessera.filemanager.compose.StorageOtherColor
 import com.tessera.filemanager.databinding.StorageFragmentBinding
 import com.tessera.filemanager.extensions.config
 import com.tessera.filemanager.extensions.getAllVolumeNames
@@ -72,7 +76,16 @@ class StorageFragment(
     private var allDeviceListItems = ArrayList<ListItem>()
     private var lastSearchedText = ""
     private lateinit var binding: StorageFragmentBinding
-    private val volumes = mutableMapOf<String, ItemStorageVolumeBinding>()
+
+    // Compose 状态
+    private val totalStorageText = mutableStateOf("...")
+    private val freeStorageText = mutableStateOf("...")
+    private val usageProgress = mutableFloatStateOf(0f)
+    private val categories = mutableStateListOf<StorageCategoryItem>()
+
+    // 存储各分类大小，用于计算环形进度
+    private var totalStorageBytes = 0L
+    private var primaryVolumeName = PRIMARY_VOLUME_NAME
 
     override fun onFinishInflate() {
         super.onFinishInflate()
@@ -85,55 +98,20 @@ class StorageFragment(
             this.activity = activity
         }
 
-        val volumeNames = activity.getAllVolumeNames()
-        volumeNames.forEach { volumeName ->
-            val volumeBinding = ItemStorageVolumeBinding.inflate(activity.layoutInflater)
-            volumes[volumeName] = volumeBinding
-            volumeBinding.apply {
-                if (volumeName == PRIMARY_VOLUME_NAME) {
-                    storageName.setText(R.string.internal)
-                } else {
-                    storageName.setText(R.string.sd_card)
+        // 初始化分类列表
+        initCategories()
+
+        // 设置 Compose 内容
+        binding.storageComposeView.setContent {
+            StorageScreen(
+                totalStorageText = totalStorageText.value,
+                freeStorageText = freeStorageText.value,
+                usageProgress = usageProgress.floatValue,
+                categories = categories,
+                onCategoryClick = { mimeType ->
+                    launchMimetypeActivity(mimeType, primaryVolumeName)
                 }
-
-                totalSpace.text = String.format(context.getString(R.string.total_storage), "…")
-
-                if (volumeNames.size > 1) {
-                    root.children.forEach { it.beGone() }
-                    freeSpaceHolder.beVisible()
-                    expandButton.applyColorFilter(context.getProperPrimaryColor())
-                    expandButton.setImageResource(R.drawable.ic_arrow_down_vector)
-
-                    expandButton.setOnClickListener { _ ->
-                        if (imagesHolder.isVisible) {
-                            root.children.filterNot { it == freeSpaceHolder }.forEach { it.beGone() }
-                            expandButton.setImageResource(R.drawable.ic_arrow_down_vector)
-                        } else {
-                            root.children.filterNot { it == freeSpaceHolder }.forEach { it.beVisible() }
-                            expandButton.setImageResource(R.drawable.ic_arrow_up_vector)
-                        }
-                    }
-                } else {
-                    expandButton.beGone()
-                }
-
-                freeSpaceHolder.setOnClickListener {
-                    try {
-                        val storageSettingsIntent = Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)
-                        activity.startActivity(storageSettingsIntent)
-                    } catch (e: Exception) {
-                        activity.showErrorToast(e)
-                    }
-                }
-
-                imagesHolder.setOnClickListener { launchMimetypeActivity(IMAGES, volumeName) }
-                videosHolder.setOnClickListener { launchMimetypeActivity(VIDEOS, volumeName) }
-                audioHolder.setOnClickListener { launchMimetypeActivity(AUDIO, volumeName) }
-                documentsHolder.setOnClickListener { launchMimetypeActivity(DOCUMENTS, volumeName) }
-                archivesHolder.setOnClickListener { launchMimetypeActivity(ARCHIVES, volumeName) }
-                othersHolder.setOnClickListener { launchMimetypeActivity(OTHERS, volumeName) }
-            }
-            binding.storageVolumesHolder.addView(volumeBinding.root)
+            )
         }
 
         ensureBackgroundThread {
@@ -145,50 +123,69 @@ class StorageFragment(
         }, 2000)
     }
 
+    private fun initCategories() {
+        categories.clear()
+        categories.addAll(
+            listOf(
+                StorageCategoryItem(
+                    name = context.getString(R.string.images),
+                    sizeText = "...",
+                    sizeUnit = "",
+                    iconRes = R.mipmap.ic_storage_images,
+                    color = StorageImagesColor,
+                    progress = 0f,
+                    mimeType = IMAGES
+                ),
+                StorageCategoryItem(
+                    name = context.getString(R.string.videos),
+                    sizeText = "...",
+                    sizeUnit = "",
+                    iconRes = R.mipmap.ic_storage_videos,
+                    color = StorageVideosColor,
+                    progress = 0f,
+                    mimeType = VIDEOS
+                ),
+                StorageCategoryItem(
+                    name = context.getString(R.string.audio),
+                    sizeText = "...",
+                    sizeUnit = "",
+                    iconRes = R.mipmap.ic_storage_audio,
+                    color = StorageAudioColor,
+                    progress = 0f,
+                    mimeType = AUDIO
+                ),
+                StorageCategoryItem(
+                    name = context.getString(R.string.documents),
+                    sizeText = "...",
+                    sizeUnit = "",
+                    iconRes = R.mipmap.ic_storage_documents,
+                    color = StorageDocumentsColor,
+                    progress = 0f,
+                    mimeType = DOCUMENTS
+                ),
+                StorageCategoryItem(
+                    name = context.getString(R.string.archives),
+                    sizeText = "...",
+                    sizeUnit = "",
+                    iconRes = R.mipmap.ic_storage_archives,
+                    color = StorageArchivesColor,
+                    progress = 0f,
+                    mimeType = ARCHIVES
+                ),
+                StorageCategoryItem(
+                    name = context.getString(R.string.others),
+                    sizeText = "...",
+                    sizeUnit = "",
+                    iconRes = R.mipmap.ic_storage_other,
+                    color = StorageOtherColor,
+                    progress = 0f,
+                    mimeType = OTHERS
+                )
+            )
+        )
+    }
+
     override fun onResume(textColor: Int) {
-        context.updateTextColors(binding.root)
-
-        val properPrimaryColor = context.getProperPrimaryColor()
-        val redColor = context.resources.getColor(R.color.md_red_700)
-        val greenColor = context.resources.getColor(R.color.md_green_700)
-        val lightBlueColor = context.resources.getColor(R.color.md_light_blue_700)
-        val yellowColor = context.resources.getColor(R.color.md_yellow_700)
-        val tealColor = context.resources.getColor(R.color.md_teal_700)
-        val pinkColor = context.resources.getColor(R.color.md_pink_700)
-
-        volumes.values.forEach { volumeBinding ->
-            volumeBinding.apply {
-                mainStorageUsageProgressbar.setIndicatorColor(properPrimaryColor)
-                mainStorageUsageProgressbar.trackColor = properPrimaryColor.adjustAlpha(LOWER_ALPHA)
-
-                imagesProgressbar.setIndicatorColor(redColor)
-                imagesProgressbar.trackColor = redColor.adjustAlpha(LOWER_ALPHA)
-
-                videosProgressbar.setIndicatorColor(greenColor)
-                videosProgressbar.trackColor = greenColor.adjustAlpha(LOWER_ALPHA)
-
-                audioProgressbar.setIndicatorColor(lightBlueColor)
-                audioProgressbar.trackColor = lightBlueColor.adjustAlpha(LOWER_ALPHA)
-
-                documentsProgressbar.setIndicatorColor(yellowColor)
-                documentsProgressbar.trackColor = yellowColor.adjustAlpha(LOWER_ALPHA)
-
-                archivesProgressbar.setIndicatorColor(tealColor)
-                archivesProgressbar.trackColor = tealColor.adjustAlpha(LOWER_ALPHA)
-
-                othersProgressbar.setIndicatorColor(pinkColor)
-                othersProgressbar.trackColor = pinkColor.adjustAlpha(LOWER_ALPHA)
-
-                expandButton.applyColorFilter(context.getProperPrimaryColor())
-            }
-        }
-
-        binding.apply {
-            searchHolder.setBackgroundColor(context.getProperBackgroundColor())
-            progressBar.setIndicatorColor(properPrimaryColor)
-            progressBar.trackColor = properPrimaryColor.adjustAlpha(LOWER_ALPHA)
-        }
-
         ensureBackgroundThread {
             getVolumeStorageStats(context)
         }
@@ -213,27 +210,29 @@ class StorageFragment(
             val fileSizeOthers = filesSize[OTHERS]!!
 
             post {
-                volumes[volumeName]!!.apply {
-                    imagesSize.text = fileSizeImages.formatSize()
-                    imagesProgressbar.progress = (fileSizeImages / SIZE_DIVIDER).toInt()
-
-                    videosSize.text = fileSizeVideos.formatSize()
-                    videosProgressbar.progress = (fileSizeVideos / SIZE_DIVIDER).toInt()
-
-                    audioSize.text = fileSizeAudios.formatSize()
-                    audioProgressbar.progress = (fileSizeAudios / SIZE_DIVIDER).toInt()
-
-                    documentsSize.text = fileSizeDocuments.formatSize()
-                    documentsProgressbar.progress = (fileSizeDocuments / SIZE_DIVIDER).toInt()
-
-                    archivesSize.text = fileSizeArchives.formatSize()
-                    archivesProgressbar.progress = (fileSizeArchives / SIZE_DIVIDER).toInt()
-
-                    othersSize.text = fileSizeOthers.formatSize()
-                    othersProgressbar.progress = (fileSizeOthers / SIZE_DIVIDER).toInt()
-                }
+                updateCategory(0, fileSizeImages)
+                updateCategory(1, fileSizeVideos)
+                updateCategory(2, fileSizeAudios)
+                updateCategory(3, fileSizeDocuments)
+                updateCategory(4, fileSizeArchives)
+                updateCategory(5, fileSizeOthers)
             }
         }
+    }
+
+    private fun updateCategory(index: Int, sizeBytes: Long) {
+        if (index >= categories.size) return
+        val formatted = sizeBytes.formatSize()
+        val parts = formatted.split(" ")
+        val sizeText = parts.getOrElse(0) { "0" }
+        val sizeUnit = parts.getOrElse(1) { "B" }
+        val progress = if (totalStorageBytes > 0) sizeBytes.toFloat() / totalStorageBytes else 0f
+
+        categories[index] = categories[index].copy(
+            sizeText = sizeText,
+            sizeUnit = sizeUnit,
+            progress = progress
+        )
     }
 
     private fun getSizesByMimeType(volumeName: String): HashMap<String, Long> {
@@ -280,10 +279,10 @@ class StorageFragment(
                             }
                         }
                     }
-                } catch (e: Exception) {
+                } catch (_: Exception) {
                 }
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
         }
 
         val mimeTypeSizes = HashMap<String, Long>().apply {
@@ -309,7 +308,6 @@ class StorageFragment(
             val freeStorageSpace: Long
             val storageVolume = storageManager.getStorageVolume(file) ?: return
             if (storageVolume.isPrimary) {
-                // internal storage
                 volumeName = PRIMARY_VOLUME_NAME
                 val storageStatsManager =
                     context.getSystemService(AppCompatActivity.STORAGE_STATS_SERVICE) as StorageStatsManager
@@ -322,30 +320,17 @@ class StorageFragment(
                 freeStorageSpace = file.freeSpace
             }
 
+            primaryVolumeName = volumeName
+            totalStorageBytes = totalStorageSpace
+
             post {
-                volumes[volumeName]?.apply {
-                    arrayOf(
-                        mainStorageUsageProgressbar,
-                        imagesProgressbar,
-                        videosProgressbar,
-                        audioProgressbar,
-                        documentsProgressbar,
-                        archivesProgressbar,
-                        othersProgressbar
-                    ).forEach {
-                        it.max = (totalStorageSpace / SIZE_DIVIDER).toInt()
-                    }
+                totalStorageText.value = totalStorageSpace.formatSize()
+                freeStorageText.value = freeStorageSpace.formatSize()
+                usageProgress.floatValue = if (totalStorageSpace > 0) {
+                    (totalStorageSpace - freeStorageSpace).toFloat() / totalStorageSpace
+                } else 0f
 
-                    mainStorageUsageProgressbar.progress =
-                        ((totalStorageSpace - freeStorageSpace) / SIZE_DIVIDER).toInt()
-
-                    mainStorageUsageProgressbar.beVisible()
-                    freeSpaceValue.text = freeStorageSpace.formatSize()
-                    totalSpace.text =
-                        String.format(context.getString(R.string.total_storage), totalStorageSpace.formatSize())
-                    freeSpaceLabel.beVisible()
-                    getSizes(volumeName)
-                }
+                getSizes(volumeName)
             }
         }
     }
@@ -355,12 +340,17 @@ class StorageFragment(
         lastSearchedText = text
         binding.apply {
             if (text.isNotEmpty()) {
+                // 搜索激活时隐藏 Compose 存储内容，显示搜索覆盖层
+                storageComposeView.beGone()
+                searchHolder.setBackgroundColor(context.getProperBackgroundColor())
                 if (searchHolder.alpha < 1f) {
                     searchHolder.fadeIn()
                 }
             } else {
                 searchHolder.animate().alpha(0f).setDuration(SHORT_ANIMATION_DURATION).withEndAction {
                     searchHolder.beGone()
+                    // 搜索清空时恢复 Compose 存储内容
+                    storageComposeView.beVisible()
                     (searchResultsList.adapter as? ItemsAdapter)?.updateItems(allDeviceListItems, text)
                 }.start()
             }
@@ -461,7 +451,7 @@ class StorageFragment(
                             val path = cursor.getStringValue(MediaStore.Files.FileColumns.DATA)
                             val lastModified = cursor.getLongValue(MediaStore.Files.FileColumns.DATE_MODIFIED) * 1000
                             fileDirItems.add(FileDirItem(path, name, false, 0, size, lastModified))
-                        } catch (e: Exception) {
+                        } catch (_: Exception) {
                         }
                     } while (cursor.moveToNext())
                 }
@@ -485,7 +475,8 @@ class StorageFragment(
 
     override fun refreshFragment() {
         ensureBackgroundThread {
-            val fileDirItems = volumes.keys.map { getAllFiles(it) }.flatten()
+            val volumeNames = activity?.getAllVolumeNames() ?: return@ensureBackgroundThread
+            val fileDirItems = volumeNames.map { getAllFiles(it) }.flatten()
             allDeviceListItems = getListItemsFromFileDirItems(ArrayList(fileDirItems))
         }
         setupLayoutManager()

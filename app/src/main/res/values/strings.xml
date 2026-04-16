@@ -43,6 +43,7 @@
 
     <!-- Storage analysis -->
     <string name="storage_analysis">Storage analysis</string>
+    <string name="storage_space">Storage space</string>
     <string name="images">Images</string>
     <string name="videos">Videos</string>
     <string name="audio">Audio</string>

@@ -26,3 +26,15 @@ val DialogButtonBg = Color(0xFFE2FEFF)
 val OverlayColor = Color(0x4D262626)
 // 弹窗背景色
 val PopupBackground = Color(0xFFF3F6FE)
+
+// 存储分类环形进度条颜色
+val StorageImagesColor = Color(0xFF56ABAD)
+val StorageVideosColor = Color(0xFF5756AD)
+val StorageAudioColor = Color(0xFFEFBE22)
+val StorageDocumentsColor = Color(0xFFFF8923)
+val StorageArchivesColor = Color(0xFF31DE82)
+val StorageOtherColor = Color(0xFF4881FE)
+// 环形进度条背景轨道颜色
+val StorageTrackColor = Color(0xFFD9D9D9)
+// 存储卡片阴影/背景
+val StorageCardBackground = Color.White
