@@ -146,7 +146,7 @@
             android:parentActivityName=".activities.MainActivity" />
 
         <activity
-            android:name="com.tessera.commons.activities.AboutActivity"
+            android:name=".activities.AboutActivity"
             android:configChanges="orientation"
             android:exported="false"
             android:label="@string/about"

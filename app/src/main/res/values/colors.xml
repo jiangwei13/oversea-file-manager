@@ -22,4 +22,10 @@
     <color name="you_surface_color">#FFF3F6FE</color>
     <color name="you_selected_item_background_color">#FFE2FEFF</color>
     <color name="you_ripple_color">#FFE0E0E0</color>
+    <!-- Settings/About 页面专用色 -->
+    <color name="settings_section_title">#FF191919</color>
+    <color name="settings_item_text">#FF56ABAD</color>
+    <color name="settings_sub_label">#FF5A5A5A</color>
+    <color name="settings_item_text_dark">#FF3C3C3C</color>
+    <color name="settings_card_shadow">#1A000000</color>
 </resources>

@@ -38,3 +38,11 @@ val StorageOtherColor = Color(0xFF4881FE)
 val StorageTrackColor = Color(0xFFD9D9D9)
 // 存储卡片阴影/背景
 val StorageCardBackground = Color.White
+
+// Settings/About 页面颜色
+val SettingsSectionTitle = Color(0xFF191919)
+val SettingsItemText = Color(0xFF56ABAD)
+val SettingsSubLabel = Color(0xFF5A5A5A)
+val AboutItemText = Color(0xFF3C3C3C)
+val AboutSubText = Color(0xFF3C3C3C)
+val CardBackground = Color.White

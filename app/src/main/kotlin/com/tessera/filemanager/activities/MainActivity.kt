@@ -45,19 +45,12 @@ import com.tessera.commons.extensions.sdCardPath
 import com.tessera.commons.extensions.toast
 import com.tessera.commons.extensions.updateBottomTabItemColors
 import com.tessera.commons.extensions.viewBinding
-import com.tessera.commons.helpers.LICENSE_AUTOFITTEXTVIEW
-import com.tessera.commons.helpers.LICENSE_GESTURE_VIEWS
-import com.tessera.commons.helpers.LICENSE_GLIDE
-import com.tessera.commons.helpers.LICENSE_PATTERN
-import com.tessera.commons.helpers.LICENSE_REPRINT
-import com.tessera.commons.helpers.LICENSE_ZIP4J
 import com.tessera.commons.helpers.PERMISSION_WRITE_STORAGE
 import com.tessera.commons.helpers.TAB_FILES
 import com.tessera.commons.helpers.TAB_RECENT_FILES
 import com.tessera.commons.helpers.TAB_STORAGE_ANALYSIS
 import com.tessera.commons.helpers.VIEW_TYPE_GRID
 import com.tessera.commons.helpers.ensureBackgroundThread
-import com.tessera.commons.models.FAQItem
 import com.tessera.commons.models.RadioItem
 import com.tessera.commons.models.Release
 import com.tessera.filemanager.BuildConfig
@@ -789,21 +782,8 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun launchAbout() {
-        val licenses = LICENSE_GLIDE or LICENSE_PATTERN or LICENSE_REPRINT or LICENSE_GESTURE_VIEWS or LICENSE_AUTOFITTEXTVIEW or LICENSE_ZIP4J
-
-        val faqItems = arrayListOf(
-            FAQItem(R.string.faq_3_title_commons, R.string.faq_3_text_commons),
-            FAQItem(R.string.faq_9_title_commons, R.string.faq_9_text_commons)
-        )
-
-        if (!resources.getBoolean(R.bool.hide_google_relations)) {
-            faqItems.add(FAQItem(R.string.faq_2_title_commons, R.string.faq_2_text_commons))
-            faqItems.add(FAQItem(R.string.faq_6_title_commons, R.string.faq_6_text_commons))
-            faqItems.add(FAQItem(R.string.faq_7_title_commons, R.string.faq_7_text_commons))
-            faqItems.add(FAQItem(R.string.faq_10_title_commons, R.string.faq_10_text_commons))
-        }
-
-        startAboutActivity(R.string.app_name, licenses, BuildConfig.VERSION_NAME, faqItems, true)
+        hideKeyboard()
+        startActivity(Intent(applicationContext, AboutActivity::class.java))
     }
 
     private fun checkIfRootAvailable() {
