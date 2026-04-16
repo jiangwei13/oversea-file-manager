@@ -69,8 +69,6 @@ import com.tessera.filemanager.compose.NoPermissionScreen
 import com.tessera.filemanager.compose.SortingDialog
 import com.tessera.filemanager.compose.ViewTypeDialog
 import com.tessera.filemanager.databinding.ActivityMainBinding
-import com.tessera.filemanager.dialogs.ChangeSortingDialog
-import com.tessera.filemanager.dialogs.ChangeViewTypeDialog
 import com.tessera.filemanager.dialogs.InsertFilenameDialog
 import com.tessera.filemanager.extensions.config
 import com.tessera.filemanager.extensions.tryOpenPathIntent
@@ -739,11 +737,18 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun changeViewType() {
-        ChangeViewTypeDialog(this, getCurrentFragment()!!.currentPath, getCurrentFragment() is ItemsFragment) {
-            getAllFragments().forEach {
-                it?.refreshFragment()
+        val path = getCurrentFragment()!!.currentPath
+        val currentViewType = config.getFolderViewType(path)
+        ViewTypeDialog(
+            context = this,
+            currentViewType = currentViewType,
+            onConfirm = { viewType ->
+                config.saveFolderViewType(path, viewType)
+                getAllFragments().forEach {
+                    it?.refreshFragment()
+                }
             }
-        }
+        ).show()
     }
 
     private fun showViewTypeDialog() {

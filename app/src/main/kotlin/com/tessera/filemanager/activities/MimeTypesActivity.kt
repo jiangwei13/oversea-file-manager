@@ -22,8 +22,8 @@ import com.tessera.commons.views.MyRecyclerView
 import com.tessera.filemanager.R
 import com.tessera.filemanager.adapters.ItemsAdapter
 import com.tessera.filemanager.databinding.ActivityMimetypesBinding
-import com.tessera.filemanager.dialogs.ChangeSortingDialog
-import com.tessera.filemanager.dialogs.ChangeViewTypeDialog
+import com.tessera.filemanager.compose.SortingDialog
+import com.tessera.filemanager.compose.ViewTypeDialog
 import com.tessera.filemanager.extensions.config
 import com.tessera.filemanager.extensions.isPathInHiddenFolder
 import com.tessera.filemanager.extensions.tryOpenPathIntent
@@ -379,17 +379,36 @@ class MimeTypesActivity : SimpleActivity(), ItemOperationsListener {
     private fun getRecyclerAdapter() = binding.mimetypesList.adapter as? ItemsAdapter
 
     private fun showSortingDialog() {
-        ChangeSortingDialog(this, currentMimeType) {
-            recreateList()
-        }
+        val currentSorting = config.getFolderSorting(currentMimeType)
+        val hasCustom = config.hasCustomSorting(currentMimeType)
+        SortingDialog(
+            context = this,
+            currentSorting = currentSorting,
+            hasCustomSorting = hasCustom,
+            onConfirm = { sorting, useForFolder ->
+                if (useForFolder) {
+                    config.saveCustomSorting(currentMimeType, sorting)
+                } else {
+                    config.removeCustomSorting(currentMimeType)
+                    config.sorting = sorting
+                }
+                recreateList()
+            }
+        ).show()
     }
 
     private fun changeViewType() {
-        ChangeViewTypeDialog(this, currentMimeType, true) {
-            recreateList()
-            setupLayoutManager()
-            refreshMenuItems()
-        }
+        val currentViewType = config.getFolderViewType(currentMimeType)
+        ViewTypeDialog(
+            context = this,
+            currentViewType = currentViewType,
+            onConfirm = { viewType ->
+                config.saveFolderViewType(currentMimeType, viewType)
+                recreateList()
+                setupLayoutManager()
+                refreshMenuItems()
+            }
+        ).show()
     }
 
     private fun reFetchItems() {
