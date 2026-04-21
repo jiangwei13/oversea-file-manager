@@ -26,5 +26,5 @@ dependencies {
     implementation("com.github.CodingGay.BlackObfuscator:dex-tools:2.1") {
         exclude(group = "com.google.guava", module = "guava")
     }
-    implementation("com.google.guava:guava:32.0.1-jre")
+    implementation("com.google.guava:guava:33.6.0-jre")
 }
