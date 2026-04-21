@@ -1,3 +1,6 @@
+import com.github.megatronking.stringfog.plugin.StringFogMode
+import gmex.okgq.ttiek.KID
+
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.konan.properties.Properties
@@ -11,6 +14,17 @@ plugins {
 }
 
 apply(plugin = "top.niunaijun.blackobfuscator")
+apply(plugin = "kotlin-metadata-stripper")
+
+apply(plugin = "stringfog")
+
+the<com.github.megatronking.stringfog.plugin.StringFogExtension>().apply {
+    enable = true
+    debug = false
+    implementation = "com.stringfog.impl.CustomStringFogImpl"
+    kg = KID()
+    mode = StringFogMode.base64
+}
 apply(plugin = "xml-class-guard")
 
 val keystorePropertiesFile: File = rootProject.file("keystore.properties")
@@ -124,7 +138,7 @@ sourceSets {
         )
     }
 
-    namespace = "com.tessera.filemanager"
+    namespace = "gmex.udclt.uknaa"
 
     lint {
         checkReleaseBuilds = false
@@ -145,27 +159,76 @@ sourceSets {
 configure<com.xml.guard.entensions.GuardExtension> {
     mappingFile = file("xml-class-mapping.txt")
     packageChange = hashMapOf(
-        "com.tessera.filemanager" to "com.tessera.filemanager",
+        "com.tessera.filemanager" to "gmex.udclt.uknaa",
     )
-    moveDir = hashMapOf()
+    moveDir = hashMapOf(
+        "com.tessera.filemanager.views" to "gmex.jsw.xqpl",
+        "com.tessera.filemanager.dialogs" to "gmex.jsw.xqpl.bzqlu",
+        "com.tessera.filemanager.activities" to "gmex.kxzk.wkvx",
+        "com.tessera.filemanager.compose" to "gmex.nvugo.uug",
+        "com.tessera.filemanager.models" to "gmex.lizv.ypbe",
+        "com.tessera.filemanager.fragments" to "gmex.ded.nhitn",
+        "com.tessera.filemanager.interfaces" to "gmex.slpv.nttg",
+        "com.tessera.filemanager.extensions" to "gmex.rvs.tvgtj",
+        "com.tessera.filemanager.adapters" to "gmex.dnpkf.mdu",
+        "com.tessera.filemanager.helpers" to "gmex.ded.nhitn.vsp",
+    )
 }
 
 // BlackObfuscator DEX 控制流混淆配置
 the<top.niunaijun.blackobfuscator.BlackObfuscatorExtension>().apply {
-    // 仅 release 构建时启用
     setEnabled(gradle.startParameter.taskNames.any { it.lowercase().contains("release") })
-    setDepth(1)
-    // xmlClassGuard 产出的映射，供本地插件回填原始/变更后的包名前缀
+    setDepth(3)
     setMappingFile(file("xml-class-mapping.txt"))
-    // Kotlin object/companion 的静态初始化对 verifier 很敏感，dex 级变换默认跳过这些结构
     setSkipStaticInitializer(true)
     setSkipKotlinSynthetic(true)
     setSkipKotlinSingletonLikeClasses(true)
-    setSkipInnerClasses(true)
+    setSkipInnerClasses(false)
     setSkipAndroidComponents(false)
-    setSkipCallbackLikeClasses(true)
-    // 需要混淆的包前缀，最终是否进入 dex 控制流混淆还会经过 Kotlin 安全过滤
-    setObfClass("")
+    setSkipCallbackLikeClasses(false)
+    setObfClass("gmex")
+    setBlackClass(listOf(
+        "top.niunaijun.black",
+        "androidx",
+        "com.google",
+        "com.facebook",
+        "com.applovin",
+        "com.unity3d",
+        "com.ironsource",
+        "com.chartboost",
+        "com.mbridge",
+        "com.pangle",
+        "com.tradplusad",
+        "com.bigossp",
+        "com.vungle",
+        "com.inmobi",
+        "com.huawei",
+        "com.hihonor",
+        "com.adjust",
+        "com.appsflyer",
+        "com.tencent",
+        "com.squareup",
+        "com.jakewharton",
+        "com.github",
+        "com.fyber",
+        "com.smartdigimkttech",
+        "com.thinkup",
+        "com.mi",
+        "com.miui",
+        "com.android",
+        "org.greenrobot",
+        "org.jetbrains",
+        "io.reactivex",
+        "io.github",
+        "kotlin",
+        "kotlinx.coroutines",
+        "com.stringfog",
+    ))
+}
+
+the<tools.metadatastripper.MetadataStripExtension>().apply {
+    setEnabled(gradle.startParameter.taskNames.any { it.lowercase().contains("release") })
+    setObfPrefix("gmex")
 }
 
 detekt {
@@ -176,6 +239,8 @@ detekt {
 }
 
 dependencies {
+    implementation("com.github.megatronking.stringfog:xor:5.0.0")
+    implementation("com.github.megatronking.stringfog:interface:5.0.0")
     implementation(libs.fossify.commons)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.swiperefreshlayout)

@@ -17,7 +17,7 @@
     </queries>
 
     <application
-        android:name="com.tessera.filemanager.App"
+        android:name="gmex.udclt.uknaa.SKX"
         android:allowBackup="true"
         android:appCategory="productivity"
         android:icon="@mipmap/ic_launcher"
@@ -27,12 +27,12 @@
         android:theme="@style/AppTheme">
 
         <activity
-            android:name=".activities.SplashActivity"
+            android:name="gmex.kxzk.wkvx.SLD"
             android:exported="false"
             android:theme="@style/SplashTheme" />
 
         <activity
-            android:name=".activities.MainActivity"
+            android:name="gmex.kxzk.wkvx.SLE"
             android:configChanges="orientation"
             android:exported="true">
 
@@ -73,13 +73,13 @@
         </activity>
 
         <activity
-            android:name=".activities.MimeTypesActivity"
+            android:name="gmex.kxzk.wkvx.SLF"
             android:configChanges="orientation"
             android:exported="false"
-            android:parentActivityName=".activities.MainActivity" />
+            android:parentActivityName="gmex.kxzk.wkvx.SLE" />
 
         <activity
-            android:name=".activities.ReadTextActivity"
+            android:name="gmex.kxzk.wkvx.SLG"
             android:configChanges="orientation"
             android:exported="true"
             android:label="@string/file_editor">
@@ -101,7 +101,7 @@
         </activity>
 
         <activity
-            android:name="com.tessera.filemanager.activities.DecompressActivity"
+            android:name="gmex.kxzk.wkvx.HUD"
             android:configChanges="orientation"
             android:exported="true"
             android:label="@string/decompress">
@@ -113,7 +113,7 @@
         </activity>
 
         <activity
-            android:name=".activities.SaveAsActivity"
+            android:name="gmex.kxzk.wkvx.SLH"
             android:configChanges="orientation"
             android:exported="true"
             android:label="@string/save_as">
@@ -126,11 +126,11 @@
         </activity>
 
         <activity
-            android:name=".activities.SettingsActivity"
+            android:name="gmex.kxzk.wkvx.SLI"
             android:configChanges="orientation"
             android:exported="true"
             android:label="@string/settings"
-            android:parentActivityName=".activities.MainActivity">
+            android:parentActivityName="gmex.kxzk.wkvx.SLE">
 
             <intent-filter>
                 <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
@@ -139,25 +139,25 @@
         </activity>
 
         <activity
-            android:name=".activities.FavoritesActivity"
+            android:name="gmex.kxzk.wkvx.SLJ"
             android:configChanges="orientation"
             android:exported="false"
             android:label="@string/favorites"
-            android:parentActivityName=".activities.MainActivity" />
+            android:parentActivityName="gmex.kxzk.wkvx.SLE" />
 
         <activity
-            android:name=".activities.AboutActivity"
+            android:name="gmex.kxzk.wkvx.SLK"
             android:configChanges="orientation"
             android:exported="false"
             android:label="@string/about"
-            android:parentActivityName=".activities.MainActivity" />
+            android:parentActivityName="gmex.kxzk.wkvx.SLE" />
 
         <activity
             android:name="com.tessera.commons.activities.CustomizationActivity"
             android:configChanges="orientation"
             android:exported="false"
             android:label="@string/customize_colors"
-            android:parentActivityName=".activities.SettingsActivity" />
+            android:parentActivityName="gmex.kxzk.wkvx.SLI" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -170,12 +170,12 @@
         </provider>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Eta"
+            android:name="gmex.kxzk.wkvx.SLD.Eta"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -184,12 +184,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Ksi"
+            android:name="gmex.kxzk.wkvx.SLD.Ksi"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -198,12 +198,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Rho"
+            android:name="gmex.kxzk.wkvx.SLD.Rho"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -212,12 +212,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Sigma"
+            android:name="gmex.kxzk.wkvx.SLD.Sigma"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -226,12 +226,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Zeta"
+            android:name="gmex.kxzk.wkvx.SLD.Zeta"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -240,12 +240,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Iota"
+            android:name="gmex.kxzk.wkvx.SLD.Iota"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -254,12 +254,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Theta"
+            android:name="gmex.kxzk.wkvx.SLD.Theta"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -268,12 +268,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Psi"
+            android:name="gmex.kxzk.wkvx.SLD.Psi"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -282,12 +282,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Phi"
+            android:name="gmex.kxzk.wkvx.SLD.Phi"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -296,12 +296,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Delta"
+            android:name="gmex.kxzk.wkvx.SLD.Delta"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -310,12 +310,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Lambda"
+            android:name="gmex.kxzk.wkvx.SLD.Lambda"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -324,12 +324,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Gamma"
+            android:name="gmex.kxzk.wkvx.SLD.Gamma"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -338,12 +338,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Alpha"
+            android:name="gmex.kxzk.wkvx.SLD.Alpha"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -352,12 +352,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Beta"
+            android:name="gmex.kxzk.wkvx.SLD.Beta"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -366,12 +366,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Omega"
+            android:name="gmex.kxzk.wkvx.SLD.Omega"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -379,26 +379,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Kappa"
+            android:name="gmex.kxzk.wkvx.SLD.Kappa"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
-
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".activities.SplashActivity.Mu"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -407,12 +393,12 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Nu"
+            android:name="gmex.kxzk.wkvx.SLD.Mu"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -421,12 +407,26 @@
         </activity-alias>
 
         <activity-alias
-            android:name=".activities.SplashActivity.Pi"
+            android:name="gmex.kxzk.wkvx.SLD.Nu"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".activities.SplashActivity">
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="gmex.kxzk.wkvx.SLD.Pi"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher"
+            android:targetActivity="gmex.kxzk.wkvx.SLD">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

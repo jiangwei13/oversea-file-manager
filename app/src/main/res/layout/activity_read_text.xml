@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.tessera.commons.views.MyAppBarLayout
+    <gmex.eezs.khqk.xgsi.jmt.MyAppBarLayout
         android:id="@+id/read_text_appbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -19,7 +19,7 @@
             app:title="@string/file_editor"
             app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
 
-    </com.tessera.commons.views.MyAppBarLayout>
+    </gmex.eezs.khqk.xgsi.jmt.MyAppBarLayout>
 
     <LinearLayout
         android:id="@+id/read_text_wrapper"
@@ -40,7 +40,7 @@
             android:layout_height="match_parent"
             android:fillViewport="true">
 
-            <com.tessera.filemanager.views.GestureEditText
+            <gmex.jsw.xqpl.SKY
                 android:id="@+id/read_text_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

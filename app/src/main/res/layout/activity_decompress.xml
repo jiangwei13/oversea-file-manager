@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.tessera.commons.views.MyAppBarLayout
+    <gmex.eezs.khqk.xgsi.jmt.MyAppBarLayout
         android:id="@+id/decompress_appbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
@@ -19,7 +19,7 @@
             app:title="@string/decompress"
             app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
 
-    </com.tessera.commons.views.MyAppBarLayout>
+    </gmex.eezs.khqk.xgsi.jmt.MyAppBarLayout>
 
     <RelativeLayout
         android:id="@+id/decompress_wrapper"
@@ -29,14 +29,14 @@
         android:scrollbars="none"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <com.tessera.commons.views.MyRecyclerView
+        <gmex.eezs.khqk.xgsi.jmt.MyRecyclerView
             android:id="@+id/decompress_list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingTop="@dimen/small_margin"
             android:scrollbars="none"
-            app:layoutManager="com.tessera.commons.views.MyLinearLayoutManager" />
+            app:layoutManager="gmex.eezs.khqk.xgsi.jmt.MyLinearLayoutManager" />
 
     </RelativeLayout>
 

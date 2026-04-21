@@ -18,7 +18,7 @@
             android:layout_alignParentTop="true"
             android:visibility="gone" />
 
-        <com.tessera.commons.views.MyViewPager
+        <gmex.eezs.khqk.xgsi.jmt.MyViewPager
             android:id="@+id/main_view_pager"
             android:layout_width="match_parent"
             android:layout_height="match_parent"

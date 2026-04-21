@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.tessera.filemanager.fragments.RecentsFragment xmlns:android="http://schemas.android.com/apk/res/android"
+<gmex.ded.nhitn.SLC xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/recents_fragment"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.tessera.commons.views.MyTextView
+    <gmex.eezs.khqk.xgsi.jmt.MyTextView
         android:id="@+id/recents_placeholder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -22,12 +22,12 @@
         android:visibility="gone"
         tools:visibility="visible" />
 
-    <com.tessera.filemanager.views.MySwipeRefreshLayout
+    <gmex.jsw.xqpl.SLB
         android:id="@+id/recents_swipe_refresh"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <com.tessera.commons.views.MyRecyclerView
+        <gmex.eezs.khqk.xgsi.jmt.MyRecyclerView
             android:id="@+id/recents_list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -35,7 +35,7 @@
             android:layoutAnimation="@anim/layout_animation"
             android:paddingTop="@dimen/medium_margin"
             android:scrollbars="none"
-            app:layoutManager="com.tessera.commons.views.MyGridLayoutManager" />
+            app:layoutManager="gmex.eezs.khqk.xgsi.jmt.MyGridLayoutManager" />
 
-    </com.tessera.filemanager.views.MySwipeRefreshLayout>
-</com.tessera.filemanager.fragments.RecentsFragment>
+    </gmex.jsw.xqpl.SLB>
+</gmex.ded.nhitn.SLC>
