@@ -42,6 +42,11 @@ android {
         versionCode = project.property("VERSION_CODE").toString().toInt()
         multiDexEnabled = true
         resValue("string", "package_name", project.property("APP_ID").toString())
+        buildConfigField(
+            "String",
+            "PRIVACY_POLICY_URL",
+            "\"${project.property("PRIVACY_POLICY_URL")}\""
+        )
         vectorDrawables.useSupportLibrary = true
     }
 
